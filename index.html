@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+<title>Monexa · Smart Money Tracker</title>
+
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    crossorigin="anonymous"
+    referrerpolicy="no-referrer"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="landing-body">
+  <div class="landing-layout">
+    <div class="landing-visual">
+      <div class="landing-glow-circle"></div>
+      <div class="landing-illustration-card">
+        <div class="landing-illo-icon">
+          <i class="fa-solid fa-chart-column"></i>
+        </div>
+        <h2>See your money story</h2>
+        <p>Daily snapshots, smart tips, and history – all in your browser.</p>
+      </div>
+      <ul class="landing-highlights">
+        <li><i class="fa-solid fa-check"></i> Multi‑user accounts on one device</li>
+        <li><i class="fa-solid fa-check"></i> Charts &amp; monthly summaries</li>
+        <li><i class="fa-solid fa-check"></i> Notes saved with each day</li>
+      </ul>
+    </div>
+
+    <div class="login-shell">
+      <div class="login-card">
+        <div class="login-header">
+          <div class="login-logo">
+            <i class="fa-solid fa-vault"></i>
+          </div>
+          <div>
+            <h1>Welcome to Monexa</h1>
+            <p>Select what you want to do</p>
+          </div>
+        </div>
+
+        <div class="login-body">
+          <button
+            type="button"
+            id="go-new"
+            class="login-primary-btn btn-new-user"
+            style="margin-bottom: 0.5rem;"
+          >
+            <i class="fa-solid fa-user-plus"></i>
+            New user
+          </button>
+
+          <button
+            type="button"
+            id="go-existing"
+            class="login-primary-btn btn-existing-user"
+          >
+            <i class="fa-solid fa-right-to-bracket"></i>
+            Existing user
+          </button>
+        </div>
+
+        <div class="login-footer">
+          <p>
+            New user creates a fresh username and password. Existing user logs in
+            with an account stored in this browser&apos;s localStorage.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById("go-new").addEventListener("click", () => {
+      window.location.href = "register.html";
+    });
+
+    document.getElementById("go-existing").addEventListener("click", () => {
+      window.location.href = "login.html";
+    });
+  </script>
+</body>
+</html>

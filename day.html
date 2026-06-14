@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Monexa – Day view</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    crossorigin="anonymous"
+    referrerpolicy="no-referrer"
+  />
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <header class="top-bar">
+    <div class="top-left">
+      <div class="app-title-row">
+        <div class="app-title-icon">
+          <i class="fa-solid fa-vault"></i>
+        </div>
+        <div>
+          <h1>Monexa</h1>
+          <p class="app-subtitle">Daily money dashboard</p>
+        </div>
+      </div>
+      <p id="welcome-user" class="welcome-user-text"></p>
+    </div>
+
+    <div class="top-actions">
+      <div class="date-box">
+        <label for="entry-date">Working date</label>
+        <div class="date-input-wrapper">
+          <span class="date-icon"><i class="fa-regular fa-calendar"></i></span>
+          <input type="date" id="entry-date" />
+        </div>
+        <span class="date-hint" id="current-date-label"></span>
+      </div>
+
+      <button id="reset-btn" class="reset-btn">
+        <i class="fa-solid fa-rotate-left"></i>
+        Reset day
+      </button>
+
+
+      <button id="logout-btn" class="notes-top-btn logout-btn">
+        <i class="fa-solid fa-right-from-bracket"></i>
+        Logout
+      </button>
+
+      <button id="theme-toggle" class="theme-toggle-pill" type="button">
+        <span class="pill-thumb"></span>
+        <span class="pill-icon sun"><i class="fa-solid fa-sun"></i></span>
+        <span class="pill-icon moon"><i class="fa-solid fa-moon"></i></span>
+      </button>
+    </div>
+  </header>
+
+  <main class="main-layout">
+    <!-- LEFT PANEL -->
+    <section class="left-panel">
+      <!-- Summary cards -->
+      <div class="summary-cards">
+        <div class="card card-balance">
+          <div class="card-header">
+            <div class="card-icon balance-icon">
+              <i class="fa-solid fa-scale-balanced"></i>
+            </div>
+            <div>
+              <h2>Balance</h2>
+              <p id="balance">0.00</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card card-income">
+          <div class="card-header">
+            <div class="card-icon income-icon">
+              <i class="fa-solid fa-arrow-trend-up"></i>
+            </div>
+            <div>
+              <h2>Income</h2>
+              <p id="total-income">0.00</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card card-expense">
+          <div class="card-header">
+            <div class="card-icon expense-icon">
+              <i class="fa-solid fa-arrow-trend-down"></i>
+            </div>
+            <div>
+              <h2>Expense</h2>
+              <p id="total-expense">0.00</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Add transaction -->
+      <section class="add-tx">
+        <h2>Add transaction</h2>
+        <form id="tx-form">
+          <input
+            type="text"
+            id="text"
+            placeholder="Description (e.g. salary, rent, snacks)"
+            autocomplete="off"
+          />
+          <input
+            type="number"
+            id="amount"
+            placeholder="Amount"
+            step="0.01"
+          />
+          <select id="type">
+            <option value="income">Income</option>
+            <option value="expense">Expense</option>
+          </select>
+          <button type="submit">
+            <i class="fa-solid fa-plus"></i>
+            Add
+          </button>
+        </form>
+        <p class="date-hint">
+          Track all incomes and expenses for the selected day.
+        </p>
+      </section>
+
+      <!-- Transaction list -->
+      <section class="tx-list">
+        <div class="tx-list-header">
+          <h2>Today’s transactions</h2>
+        </div>
+        <ul id="tx-list"></ul>
+      </section>
+
+      <!-- Charts row -->
+      <section class="charts-row">
+        <div class="chart-section income-chart-card">
+          <h2>Income by category</h2>
+          <div class="chart-wrapper">
+            <canvas id="incomeChart"></canvas>
+          </div>
+          <div id="incomeLegend" class="chart-legend"></div>
+        </div>
+
+        <div class="chart-section expense-chart-card">
+          <h2>Expense by category</h2>
+          <div class="chart-wrapper">
+            <canvas id="expenseChart"></canvas>
+          </div>
+          <div id="expenseLegend" class="chart-legend"></div>
+        </div>
+      </section>
+
+
+      <!-- Summary below charts -->
+      <section class="tx-summary-section">
+        <h2>Today’s summary</h2>
+        <div class="tx-summary-grid">
+          <div class="tx-summary-card">
+            <h3>Total entries</h3>
+            <p id="sum-total-tx">0</p>
+          </div>
+          <div class="tx-summary-card">
+            <h3>Avg income / tx</h3>
+            <p id="sum-avg-income">0.00</p>
+          </div>
+          <div class="tx-summary-card">
+            <h3>Avg expense / tx</h3>
+            <p id="sum-avg-expense">0.00</p>
+          </div>
+          <div class="tx-summary-card">
+            <h3>Top expense</h3>
+            <p id="sum-top-expense">-</p>
+          </div>
+        </div>
+        <div class="save-day-section">
+          <button id="save-day-btn" class="save-day-btn">
+            <i class="fa-solid fa-floppy-disk"></i>
+            Save day snapshot
+          </button>
+          <p class="save-hint">
+            Save this day to history so you can compare later.
+          </p>
+        </div>
+      </section>
+    </section>
+
+    <!-- RIGHT PANEL -->
+    <aside class="right-panel">
+      <!-- AI budget coach -->
+      <section class="ai-card smart">
+        <div class="ai-header">
+          <div class="gradient-ring coach-avatar-big">
+            <i class="fa-solid fa-robot"></i>
+          </div>
+          <div>
+            <h2>AI Budget Coach</h2>
+            <p class="ai-subtitle">
+              Quick read of today’s money pattern.
+            </p>
+          </div>
+        </div>
+
+        <div class="ai-quick-row">
+          <div class="ai-chip">
+            <span class="chip-label">Spent</span>
+            <span class="chip-value" id="ai-chip-spend-val">0%</span>
+          </div>
+          <div class="ai-chip">
+            <span class="chip-label">Saved</span>
+            <span class="chip-value" id="ai-chip-save-val">0%</span>
+          </div>
+          <div class="ai-chip">
+            <span class="chip-label">Score</span>
+            <span class="chip-value" id="ai-chip-score-val">-</span>
+          </div>
+        </div>
+
+        <div class="ai-mode-tabs">
+          <button class="ai-mode-tab active" data-mode="today">
+            <i class="fa-solid fa-circle-dot"></i>
+            Today
+          </button>
+          <button class="ai-mode-tab" data-mode="rule">
+            <i class="fa-solid fa-scale-balanced"></i>
+            50/30/20
+          </button>
+          <button class="ai-mode-tab" data-mode="tips">
+            <i class="fa-solid fa-lightbulb"></i>
+            Tips
+          </button>
+        </div>
+
+        <div id="ai-panel-today" class="ai-panel"></div>
+        <div id="ai-panel-rule" class="ai-panel hidden"></div>
+        <div id="ai-panel-tips" class="ai-panel hidden"></div>
+
+      </section>
+
+<!-- money calculator-->
+    <section class="money-calc-card">
+  <div class="money-calc-header">
+    <span class="money-calc-title">Money calculator</span>
+
+  </div>
+
+  <div class="money-calc-display-small" id="mc-history"></div>
+  <div class="money-calc-display" id="mc-display">0</div>
+
+  <div class="money-calc-grid">
+    <button data-action="clear" class="accent">C</button>
+    <button data-action="backspace">⌫</button>
+    <button data-action="percent">%</button>
+    <button data-action="divide">÷</button>
+
+    <button data-digit="7">7</button>
+    <button data-digit="8">8</button>
+    <button data-digit="9">9</button>
+    <button data-action="multiply">×</button>
+
+    <button data-digit="4">4</button>
+    <button data-digit="5">5</button>
+    <button data-digit="6">6</button>
+    <button data-action="minus">−</button>
+
+    <button data-digit="1">1</button>
+    <button data-digit="2">2</button>
+    <button data-digit="3">3</button>
+    <button data-action="plus">+</button>
+
+    <button data-digit="0" class="wide">0</button>
+    <button data-action="dot">.</button>
+    <button data-action="equals" class="accent">=</button>
+
+    <button data-action="gst-plus">GST+</button>
+    <button data-action="gst-minus">GST−</button>
+    <button data-action="split">Split</button>
+    <button data-action="rule503020">50/30/20</button>
+
+    <button data-action="goal">Goal</button>
+    <button data-action="emi" class="wide2">EMI</button>
+  </div>
+
+  <div class="money-calc-result" id="mc-extra"></div>
+</section>
+</aside>
+  </main>
+
+
+  <div id="toast" class="toast" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+  
+</body>
+
+</html>
+
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Monexa - New User</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="login-shell">
+      <div class="login-card">
+        <div class="login-header">
+          <div class="login-logo">
+            <i class="fa-solid fa-user-plus"></i>
+          </div>
+          <div>
+            <h1>Create new account</h1>
+            <p>Pick a simple username and password for your tracker</p>
+          </div>
+        </div>
+
+        <div class="login-body">
+          <!-- wrap fields in a form with correct IDs for auth.js -->
+          <form id="register-form">
+            <div class="form-group">
+              <label for="register-username">Username</label>
+              <input
+                type="text"
+                id="register-username"
+                placeholder="e.g. arun123"
+                autocomplete="off"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="register-password">Password</label>
+              <div class="input-wrapper">
+                <input
+                  type="password"
+                  id="register-password"
+                  placeholder="Minimum 4 chars"
+                  required
+                />
+                <!-- optional extra eye icon, independent of auth.js -->
+                <button
+                  type="button"
+                  class="password-toggle"
+                  id="toggle-new-password"
+                  aria-label="Show or hide password"
+                >
+                  <i class="fa-regular fa-eye"></i>
+                </button>
+              </div>
+            </div>
+
+            <button type="submit" class="login-primary-btn">
+              <i class="fa-solid fa-user-plus"></i>
+              <span>Create account</span>
+            </button>
+          </form>
+
+          <p id="new-error" class="login-error"></p>
+
+          <p style="font-size: 0.8rem; margin-top: 0.4rem;">
+            Already have an account?
+            <a
+              href="login.html"
+              style="color: #a5b4fc; text-decoration: underline;"
+              >Go to login</a
+            >
+          </p>
+        </div>
+
+        <div class="login-footer">
+          <p>
+            Accounts are stored only in this browser using localStorage. Avoid
+            sensitive real‑world passwords.
+          </p>
+        </div>
+
+        <div class="login-extra-info">
+          <div class="login-extra-pill">
+            <i class="fa-solid fa-shield-halved"></i>
+            Simple offline demo, not a bank
+          </div>
+          <div class="login-extra-pill">
+            <i class="fa-solid fa-piggy-bank"></i>
+            Track income, expenses &amp; notes easily
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="auth.js"></script>
+  </body>
+</html>

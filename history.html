@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Monexa – History</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    crossorigin="anonymous"
+    referrerpolicy="no-referrer"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="top-bar">
+    <div class="top-left">
+      <div class="app-title-row">
+        <div class="app-title-icon">
+          <i class="fa-solid fa-vault"></i>
+        </div>
+        <div>
+          <h1>Monexa</h1>
+          <p class="app-subtitle">Look back at your money story</p>
+        </div>
+      </div>
+      <p id="welcome-user" class="welcome-user-text"></p>
+    </div>
+
+    <div class="top-actions">
+      <button class="notes-top-btn logout-btn" id="logout-btn" type="button">
+        <i class="fa-solid fa-right-from-bracket"></i>
+        <span>Logout</span>
+      </button>
+
+      <button class="theme-toggle-pill" id="theme-toggle" aria-label="Toggle theme">
+        <span class="pill-icon sun"><i class="fa-solid fa-sun"></i></span>
+        <span class="pill-icon moon"><i class="fa-solid fa-moon"></i></span>
+        <span class="pill-thumb"></span>
+      </button>
+    </div>
+  </header>
+
+  <main class="dashboard-shell">
+    <section class="dashboard-main">
+      <div class="dash-card dash-card-wide nw-main-card">
+        <div class="nw-header">
+          <h2>History</h2>
+          <div class="history-quotes">
+    <p class="history-quote-line">
+      “Every rupee you track is a decision you take back.”
+    </p>
+    <p class="history-quote-line">
+      “Your past spending is not a mistake, it is a map.”
+    </p>
+    <p class="history-quote-line">
+      “Small, consistent money habits create big future freedom.”
+    </p>
+  </div>
+        </div>
+
+        <div class="nw-options-grid">
+          <!-- Day view -->
+          <a href="#" class="dash-card nw-option" id="view-day">
+            <div class="dash-card-icon purple">
+              <i class="fa-solid fa-sun"></i>
+            </div>
+            <div class="dash-card-main">
+              <h3>Day</h3>
+              <p>Look at one specific day's history.</p>
+            </div>
+          </a>
+
+          <!-- Week view -->
+          <a href="#" class="dash-card nw-option" id="view-week">
+            <div class="dash-card-icon green">
+              <i class="fa-solid fa-calendar-week"></i>
+            </div>
+            <div class="dash-card-main">
+              <h3>Week</h3>
+              <p>See how each week has balanced out.</p>
+            </div>
+          </a>
+
+          <!-- Month view -->
+          <a href="#" class="dash-card nw-option" id="view-month">
+            <div class="dash-card-icon blue">
+              <i class="fa-solid fa-calendar-days"></i>
+            </div>
+            <div class="dash-card-main">
+              <h3>Month</h3>
+              <p>Understand patterns across a month.</p>
+            </div>
+          </a>
+
+          <!-- Year view -->
+          <a href="#" class="dash-card nw-option" id="view-year">
+            <div class="dash-card-icon orange">
+              <i class="fa-solid fa-calendar"></i>
+            </div>
+            <div class="dash-card-main">
+              <h3>Year</h3>
+              <p>See the bigger story for a full year.</p>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+    
+  </main>
+
+  <div id="toast" class="toast" aria-live="polite"></div>
+
+  <script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const currentUser = localStorage.getItem("moneyApp_currentUser");
+
+    function loadUsers() {
+      const raw = localStorage.getItem("moneyApp_users");
+      try {
+        return raw ? JSON.parse(raw) : {};
+      } catch {
+        return {};
+      }
+    }
+
+    function getCurrentUserRecord() {
+      const users = loadUsers();
+      if (!users[currentUser]) {
+        users[currentUser] = {
+          password: "",
+          history: [],
+          theme: "light",
+          lastLanguage: "en"
+        };
+        localStorage.setItem("moneyApp_users", JSON.stringify(users));
+      }
+      return users[currentUser];
+    }
+
+    // Apply saved theme for this user
+    (function applySavedThemeHere() {
+      const rec = getCurrentUserRecord();
+      const theme = rec.theme || "light";
+      if (theme === "dark") {
+        document.body.classList.add("dark");
+      } else {
+        document.body.classList.remove("dark");
+      }
+    })();
+
+    const welcomeUserText = document.getElementById("welcome-user");
+    const logoutBtn = document.getElementById("logout-btn");
+    const themeToggle = document.getElementById("theme-toggle");
+
+    if (!currentUser) {
+      window.location.href = "login.html";
+      return;
+    }
+    if (welcomeUserText) {
+      welcomeUserText.textContent = "Welcome, " + currentUser;
+    }
+
+    if (themeToggle) {
+      themeToggle.addEventListener("click", () => {
+        const isDark = document.body.classList.toggle("dark");
+        const users = loadUsers();
+        const rec = getCurrentUserRecord();
+        rec.theme = isDark ? "dark" : "light";
+        users[currentUser] = rec;
+        localStorage.setItem("moneyApp_users", JSON.stringify(users));
+      });
+    }
+
+    if (logoutBtn) {
+      logoutBtn.addEventListener("click", () => {
+        localStorage.removeItem("moneyApp_currentUser");
+        window.location.href = "index.html";
+      });
+    }
+
+    // Connect to specific history views for day/week/month/year
+    document.getElementById("view-day")?.addEventListener("click", (e) => {
+      e.preventDefault();
+window.location.href = "day-history.html";
+
+    });
+
+    document.getElementById("view-week")?.addEventListener("click", (e) => {
+  e.preventDefault();
+  window.location.href = "week-history.html";
+});
+
+
+    document.getElementById("view-month")?.addEventListener("click", (e) => {
+      e.preventDefault();
+      window.location.href = "month-history.html";
+    });
+
+    document.getElementById("view-year")?.addEventListener("click", (e) => {
+      e.preventDefault();
+      window.location.href = "year-history.html";
+    });
+  });
+</script>
+
+</body>
+</html>

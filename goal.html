@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Monexa · Financial Goals</title>
+
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <!-- Font Awesome -->
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    crossorigin="anonymous"
+    referrerpolicy="no-referrer"
+  />
+  <link rel="stylesheet" href="style.css" />
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+  <style>
+    .goal-shell {
+      max-width: 1100px;
+      margin: 1.5rem auto 2rem;
+      padding: 1.6rem 1.8rem;
+      border-radius: 1.6rem;
+      background: radial-gradient(circle at top, #0f172a, #020617);
+      box-shadow: 0 26px 64px rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      color: #e5e7eb;
+    }
+    .goal-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 2.1fr) minmax(0, 2.4fr);
+      gap: 1.5rem;
+    }
+    .goal-main-left h2 {
+      font-size: 1.4rem;
+      margin-bottom: 0.4rem;
+    }
+    .goal-main-left p {
+      font-size: 0.9rem;
+      opacity: 0.9;
+    }
+    .goal-progress-bar {
+      margin: 1.1rem 0 0.4rem;
+      width: 100%;
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      box-shadow: inset 0 0 0 1px rgba(148, 163, 184, 0.4);
+      overflow: hidden;
+    }
+    .goal-progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #22c55e, #a855f7);
+      transition: width 0.4s ease-out;
+    }
+    .goal-progress-pct {
+      font-size: 0.85rem;
+      opacity: 0.9;
+    }
+
+    /* hero layout with image */
+    .goal-hero-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+      gap: 1.2rem;
+      align-items: center;
+    }
+    .goal-hero-text {
+      min-width: 0;
+    }
+    .goal-hero-image {
+      justify-self: center;
+    }
+    .goal-hero-placeholder {
+      width: 210px;
+      height: 130px;
+      border-radius: 1.2rem;
+      border: 1px dashed rgba(148, 163, 184, 0.7);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      color: #e5e7eb;
+      font-size: 0.8rem;
+      background: radial-gradient(circle at top, rgba(56, 189, 248, 0.2), rgba(15, 23, 42, 0.9));
+    }
+    .goal-hero-placeholder i {
+      font-size: 1.4rem;
+      color: #22c55e;
+    }
+
+    .goal-hero-image img {
+      max-width: 210px;
+      border-radius: 1.2rem;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      object-fit: cover;
+    }
+
+    /* form card */
+    .goal-form-card {
+      border-radius: 1.2rem;
+      padding: 1.2rem 1.3rem;
+      background: radial-gradient(circle at top left, rgba(79, 70, 229, 0.35), rgba(15, 23, 42, 0.98));
+      border: 1px solid rgba(129, 140, 248, 0.6);
+    }
+    .goal-form-title {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 0.8rem;
+    }
+    .goal-form-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at top, #a855f7, #6366f1);
+      color: #020617;
+    }
+    .goal-form-title h3 {
+      font-size: 1.05rem;
+      margin: 0;
+    }
+    .goal-form-title p {
+      font-size: 0.8rem;
+      opacity: 0.85;
+      margin: 0.15rem 0 0;
+    }
+
+    /* vertical form layout */
+    .goal-form-vertical {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+    .goal-row {
+      display: flex;
+      gap: 0.9rem;
+      flex-wrap: wrap;
+    }
+    .goal-field {
+      flex: 1 1 0;
+      min-width: 180px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+    .goal-field label {
+      font-size: 0.8rem;
+      opacity: 0.85;
+    }
+    .goal-field input {
+      padding: 0.6rem 0.8rem;
+      border-radius: 0.6rem;
+      border: 1px solid rgba(148, 163, 184, 0.65);
+      background: rgba(15, 23, 42, 0.95);
+      color: #e5e7eb;
+      font-size: 0.9rem;
+      line-height: 1.3;
+      outline: none;
+      box-sizing: border-box;
+    }
+    .goal-field input:focus {
+      border-color: #a855f7;
+      box-shadow: 0 0 0 1px rgba(168, 85, 247, 0.65);
+    }
+    .goal-save-btn {
+      align-self: flex-start;
+      margin-top: 0.2rem;
+      padding: 0.6rem 1.2rem;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      background: linear-gradient(90deg, #22c55e, #10b981);
+      color: #f9fafb;
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      box-shadow: 0 10px 26px rgba(16, 185, 129, 0.55);
+    }
+
+    /* summary table */
+    .goal-table-card {
+      border-radius: 1.2rem;
+      padding: 1.1rem 1.2rem;
+      background: radial-gradient(circle at top right, rgba(37, 99, 235, 0.35), rgba(15, 23, 42, 0.98));
+      border: 1px solid rgba(96, 165, 250, 0.6);
+      margin-top: 1.1rem;
+    }
+    .goal-table-card h3 {
+      font-size: 0.98rem;
+      margin-bottom: 0.4rem;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .goal-table-card h3 i {
+      color: #38bdf8;
+    }
+    .goal-history-hint {
+      font-size: 0.78rem;
+      opacity: 0.8;
+      margin-bottom: 0.55rem;
+    }
+    .goal-summary-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+    .goal-summary-table th,
+    .goal-summary-table td {
+      padding: 0.4rem 0.55rem;
+      text-align: left;
+    }
+    .goal-summary-table thead {
+      background: rgba(15, 23, 42, 0.85);
+    }
+    .goal-summary-table th {
+      font-weight: 600;
+      opacity: 0.9;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.6);
+    }
+    .goal-summary-table tbody tr:nth-child(odd) {
+      background: rgba(15, 23, 42, 0.7);
+    }
+    .goal-summary-table tbody tr:nth-child(even) {
+      background: rgba(15, 23, 42, 0.5);
+    }
+    .goal-summary-table tbody tr {
+      cursor: pointer;
+    }
+    .goal-summary-table tbody tr:hover {
+      background: rgba(59, 130, 246, 0.45);
+    }
+    .goal-summary-empty-row td {
+      text-align: center;
+      opacity: 0.8;
+      font-style: italic;
+    }
+
+    /* detail section */
+    .goal-detail-card {
+      margin-top: 1.1rem;
+      border-radius: 1.2rem;
+      padding: 1.1rem 1.2rem;
+      background: radial-gradient(circle at bottom left, rgba(168, 85, 247, 0.3), rgba(15, 23, 42, 0.98));
+      border: 1px solid rgba(192, 132, 252, 0.7);
+      display: none;
+    }
+    .goal-detail-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.8rem;
+      margin-bottom: 0.6rem;
+    }
+    .goal-detail-header h3 {
+      font-size: 0.95rem;
+      margin: 0;
+    }
+    .goal-detail-header span {
+      font-size: 0.8rem;
+      opacity: 0.85;
+    }
+    .goal-detail-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      margin-bottom: 0.6rem;
+    }
+    .goal-detail-table th,
+    .goal-detail-table td {
+      padding: 0.35rem 0.5rem;
+      text-align: left;
+    }
+    .goal-detail-table thead {
+      background: rgba(15, 23, 42, 0.85);
+    }
+    .goal-detail-table th {
+      font-weight: 600;
+      opacity: 0.9;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.6);
+    }
+    .goal-detail-table tbody tr:nth-child(odd) {
+      background: rgba(15, 23, 42, 0.7);
+    }
+    .goal-detail-table tbody tr:nth-child(even) {
+      background: rgba(15, 23, 42, 0.5);
+    }
+    .goal-detail-empty-row td {
+      text-align: center;
+      opacity: 0.8;
+      font-style: italic;
+    }
+    .goal-chart-box {
+      margin-top: 0.6rem;
+    }
+    #goal-reward-table {
+      margin-top: 0.6rem;
+    }
+
+    /* premium trash button */
+    .goal-trash-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.65);
+      background: radial-gradient(circle at 30% 0, #f97373, #b91c1c);
+      color: #f9fafb;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.8);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+    }
+    .goal-trash-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 24px rgba(248, 113, 113, 0.6);
+      filter: brightness(1.05);
+    }
+    .goal-trash-btn i {
+      pointer-events: none;
+    }
+
+    /* reward badge */
+    .goal-reward-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.15rem 0.45rem;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 0, #facc15, #eab308);
+      color: #1f2937;
+      font-size: 0.75rem;
+      box-shadow: 0 8px 18px rgba(250, 204, 21, 0.4);
+      white-space: nowrap;
+    }
+    .goal-reward-badge i {
+      margin-right: 0.25rem;
+    }
+
+    @media (max-width: 900px) {
+      .goal-layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .goal-row {
+        flex-direction: column;
+      }
+      .goal-save-btn {
+        width: 100%;
+        justify-content: center;
+      }
+      .goal-hero-layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .goal-hero-image {
+        order: -1;
+      }
+    }
+  </style>
+</head>
+<body class="auth-body">
+  <header class="top-bar">
+    <div class="top-left">
+      <div class="app-title-row">
+        <div class="app-title-icon">
+          <i class="fa-solid fa-bullseye"></i>
+        </div>
+        <div>
+          <h1>Financial goal</h1>
+          <p class="app-subtitle">
+            Set a clear target and grow it with consistent daily savings.
+          </p>
+        </div>
+      </div>
+      <p id="goal-user" class="welcome-user-text"></p>
+    </div>
+
+    <div class="top-actions">
+      <button class="notes-top-btn logout-btn" id="logout-btn" type="button">
+        <i class="fa-solid fa-right-from-bracket"></i>
+        <span>Logout</span>
+      </button>
+
+      <button
+        class="theme-toggle-pill"
+        id="theme-toggle"
+        aria-label="Toggle theme"
+      >
+        <span class="pill-icon sun"><i class="fa-solid fa-sun"></i></span>
+        <span class="pill-icon moon"><i class="fa-solid fa-moon"></i></span>
+        <span class="pill-thumb"></span>
+      </button>
+    </div>
+  </header>
+
+  <main class="goal-shell">
+    <div class="goal-layout">
+      <!-- Left -->
+      <section class="goal-main-left">
+        <div class="goal-hero-layout">
+          <div class="goal-hero-text">
+            <h2 id="goal-title-display">Plan your next goal</h2>
+            <p id="goal-progress-text">
+              Pick a goal such as <strong>buying a laptop</strong>,
+              <strong>building an emergency fund</strong>, or
+              <strong>paying college fees</strong>.<br />
+              Once you add goals below, click one in the summary table to see its progress.
+            </p>
+
+            <div class="goal-progress-bar">
+              <div id="goal-progress-fill" class="goal-progress-fill"></div>
+            </div>
+            <p id="goal-progress-pct" class="goal-progress-pct"></p>
+          </div>
+
+          <!-- Placeholder: id added so JS can toggle -->
+          <div class="goal-hero-image" id="goal-hero-placeholder">
+            <div class="goal-hero-placeholder">
+              <i class="fa-solid fa-sack-dollar"></i>
+              <span>Visualise your goals here</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: form -->
+      <section class="goal-main-right">
+        <div class="goal-form-card">
+          <div class="goal-form-title">
+            <div class="goal-form-icon">
+              <i class="fa-solid fa-flag-checkered"></i>
+            </div>
+            <div>
+              <h3>Add or update goal</h3>
+              <p>
+  Enter goal name and target amount.<br />
+  Add a target date to remind yourself when you want to finish.
+</p>
+
+            </div>
+          </div>
+
+          <form id="goal-define-form" class="goal-form-vertical">
+            <div class="goal-row">
+              <div class="goal-field">
+                <label for="goal-name">Goal name</label>
+                <input
+                  id="goal-name"
+                  type="text"
+                  placeholder="e.g. Buy a laptop"
+                  required
+                />
+              </div>
+
+              <div class="goal-field">
+                <label for="goal-target">Target amount (₹)</label>
+                <input
+                  id="goal-target"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  placeholder="e.g. 60000"
+                  required
+                />
+              </div>
+
+              <div class="goal-field">
+                <label for="goal-target-date">Target date</label>
+                <input
+                  id="goal-target-date"
+                  type="date"
+                />
+              </div>
+            </div>
+
+            <button type="submit" class="goal-save-btn">
+              <i class="fa-solid fa-floppy-disk"></i>
+              Save goal
+            </button>
+          </form>
+        </div>
+      </section>
+    </div>
+
+   <!-- Summary table -->
+<section class="goal-table-card">
+  <h3>
+    <i class="fa-solid fa-table"></i>
+    Goals summary
+  </h3>
+  <p class="goal-history-hint">
+    Shows goal name, total saved, target date and rewards. Click a row to view daily
+    savings and chart and auto‑fill the form.
+  </p>
+
+  <!-- NEW WRAPPER START -->
+  <div class="goal-table-wrap">
+    <table class="goal-summary-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Goal name</th>
+          <th>Total saved (₹)</th>
+          <th>Target date</th>
+          <th>Rewards</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="goal-summary-body">
+        <tr class="goal-summary-empty-row">
+          <td colspan="6">No goals yet. Add your first goal above.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <!-- NEW WRAPPER END -->
+</section>
+
+
+    <!-- Detail view -->
+<section class="goal-detail-card" id="goal-detail-card">
+  <!-- Header: title + subtitle -->
+  <div class="goal-detail-header">
+    <div>
+      <h3 id="detail-goal-title">Goal detail</h3>
+      <span id="detail-goal-subtitle"></span>
+    </div>
+  </div>
+
+  <!-- 1) Detail history table (scrollable on mobile) -->
+  <div class="goal-table-wrap">
+    <table class="goal-detail-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Date &amp; time</th>
+          <th>Amount added (₹)</th>
+          <th>Cumulative saved (₹)</th>
+        </tr>
+      </thead>
+      <tbody id="goal-detail-body">
+        <tr class="goal-detail-empty-row">
+          <td colspan="4">Select a goal from the summary table.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 2) Add-more-money row -->
+  <div class="goal-row" style="margin-top: 0.6rem;">
+    <div class="goal-field" style="max-width: 260px;">
+      <label for="detail-add-amount">Amount added today (₹)</label>
+      <input
+        id="detail-add-amount"
+        type="number"
+        min="0"
+        step="0.01"
+        placeholder="e.g. 500"
+      />
+    </div>
+    <button type="button" class="goal-save-btn" id="detail-add-btn">
+      <i class="fa-solid fa-plus"></i>
+      Add to this goal
+    </button>
+  </div>
+
+  <!-- 3) Chart (scrollable wrapper for mobile) -->
+  <div class="goal-chart-wrap">
+    <div class="goal-chart-box">
+      <canvas id="goal-line-chart" height="120"></canvas>
+    </div>
+  </div>
+
+  <!-- 4) Rewards table (scrollable on mobile) -->
+  <div class="goal-table-wrap">
+    <table class="goal-detail-table" id="goal-reward-table">
+      <thead>
+        <tr>
+          <th>Rewards</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="goal-reward-body">
+        <tr>
+          <td>On‑time completion crown</td>
+          <td>No reward yet</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+  </main>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const currentUser = localStorage.getItem("moneyApp_currentUser");
+      if (!currentUser) {
+        window.location.href = "login.html";
+        return;
+      }
+
+      const userLabel = document.getElementById("goal-user");
+      if (userLabel) userLabel.textContent = "Welcome, " + currentUser;
+
+      function loadUsers() {
+        const raw = localStorage.getItem("moneyApp_users");
+        try {
+          return raw ? JSON.parse(raw) : {};
+        } catch {
+          return {};
+        }
+      }
+      function saveUsers(users) {
+        localStorage.setItem("moneyApp_users", JSON.stringify(users));
+      }
+
+      function getCurrentUserRecord() {
+        const users = loadUsers();
+        if (!users[currentUser]) {
+          users[currentUser] = {
+            password: "",
+            history: [],
+            theme: "light",
+            lastLanguage: "en",
+            reminders: [],
+            goals: []
+          };
+          saveUsers(users);
+        } else if (!Array.isArray(users[currentUser].goals)) {
+          users[currentUser].goals = [];
+          saveUsers(users);
+        }
+        return users[currentUser];
+      }
+      function saveCurrentUserRecord(rec) {
+        const users = loadUsers();
+        users[currentUser] = rec;
+        saveUsers(users);
+      }
+
+      function applySavedTheme() {
+        const rec = getCurrentUserRecord();
+        const theme = rec.theme || "light";
+        if (theme === "dark") {
+          document.body.classList.add("dark");
+        } else {
+          document.body.classList.remove("dark");
+        }
+      }
+      applySavedTheme();
+
+      const themeToggle = document.getElementById("theme-toggle");
+      if (themeToggle) {
+        themeToggle.addEventListener("click", () => {
+          const isDark = document.body.classList.toggle("dark");
+          const rec = getCurrentUserRecord();
+          rec.theme = isDark ? "dark" : "light";
+          saveCurrentUserRecord(rec);
+        });
+      }
+
+      const logoutBtn = document.getElementById("logout-btn");
+      if (logoutBtn) {
+        logoutBtn.addEventListener("click", () => {
+          const ok = confirm("Logout and return to the start page?");
+          if (!ok) return;
+          localStorage.removeItem("moneyApp_currentUser");
+          window.location.href = "index.html";
+        });
+      }
+
+      const goalTitleDisplay = document.getElementById("goal-title-display");
+      const goalProgressText = document.getElementById("goal-progress-text");
+      const goalProgressFill = document.getElementById("goal-progress-fill");
+      const goalProgressPct = document.getElementById("goal-progress-pct");
+      const heroPlaceholder = document.getElementById("goal-hero-placeholder");
+
+      const goalNameInput = document.getElementById("goal-name");
+      const goalTargetInput = document.getElementById("goal-target");
+      const goalTargetDateInput = document.getElementById("goal-target-date");
+      const goalDefineForm = document.getElementById("goal-define-form");
+
+      const summaryBody = document.getElementById("goal-summary-body");
+      const detailCard = document.getElementById("goal-detail-card");
+      const detailTitle = document.getElementById("detail-goal-title");
+      const detailSubtitle = document.getElementById("detail-goal-subtitle");
+      const detailBody = document.getElementById("goal-detail-body");
+      const lineChartCanvas = document.getElementById("goal-line-chart");
+
+      const detailAddAmountInput = document.getElementById("detail-add-amount");
+      const detailAddBtn = document.getElementById("detail-add-btn");
+
+      let selectedGoalId = null;
+      let lineChart = null;
+
+      function formatDateTime(iso) {
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return iso;
+        return d.toLocaleString(undefined, {
+          year: "numeric",
+          month: "short",
+          day: "numeric",
+          hour: "2-digit",
+          minute: "2-digit"
+        });
+      }
+
+      function computeProgress(goal) {
+        const target = goal.target || 0;
+        const saved = goal.saved || 0;
+        const pct =
+          target > 0 ? Math.min(100, Math.round((saved / target) * 100)) : 0;
+        return { target, saved, pct };
+      }
+
+      function renderCurrentProgress() {
+        const rec = getCurrentUserRecord();
+        const goals = rec.goals || [];
+        const g = goals.find((goal) => goal.id === selectedGoalId);
+
+        if (!g) {
+          if (heroPlaceholder) heroPlaceholder.style.display = "block";
+
+          goalTitleDisplay.textContent = "Plan your next goal";
+          goalProgressText.innerHTML =
+            "Pick a goal such as <strong>buying a laptop</strong>, " +
+            "<strong>building an emergency fund</strong>, or " +
+            "<strong>paying college fees</strong>.<br/>" +
+            "Once you add goals below, click one in the summary table to see its progress.";
+          goalProgressFill.style.width = "0%";
+          goalProgressPct.textContent = "";
+          return;
+        }
+
+        if (heroPlaceholder) heroPlaceholder.style.display = "none";
+
+        const { target, saved, pct } = computeProgress(g);
+        goalTitleDisplay.textContent = `${g.name} (₹${target})`;
+        const targetDateText = g.targetDate
+          ? " • Target date: " +
+            new Date(g.targetDate).toLocaleDateString(undefined, {
+              year: "numeric",
+              month: "short",
+              day: "numeric"
+            })
+          : "";
+        goalProgressText.textContent =
+          "You have saved ₹" +
+          saved.toFixed(2) +
+          " towards this goal" +
+          targetDateText +
+          ".";
+        goalProgressFill.style.width = pct + "%";
+        goalProgressPct.textContent = pct + "% complete";
+      }
+
+      function computeRewardHtml(g, saved) {
+  if (!g.target || saved < g.target || !g.targetDate) return "";
+  const log = g.log || [];
+  const lastEntry = log.length
+    ? log.slice().sort((a, b) => new Date(b.date) - new Date(a.date))[0]
+    : null;
+  const lastDate = lastEntry ? new Date(lastEntry.date) : null;
+  const targetDateObj = new Date(g.targetDate);
+
+  if (
+    lastDate &&
+    !Number.isNaN(lastDate.getTime()) &&
+    !Number.isNaN(targetDateObj.getTime())
+  ) {
+    if (lastDate.getTime() <= targetDateObj.getTime()) {
+      // Completed ON TIME
+      return '<span class="goal-reward-badge"><i class="fa-solid fa-crown"></i> On‑time</span>';
+    } else {
+      // Completed LATE - show motivating quote
+      return "LATE_COMPLETE";
+    }
+  }
+  return "";
+}
+
+
+      function renderSummaryTable() {
+        const rec = getCurrentUserRecord();
+        const goals = (rec.goals || []).slice();
+
+        summaryBody.innerHTML = "";
+        if (!goals.length) {
+          summaryBody.innerHTML =
+            '<tr class="goal-summary-empty-row"><td colspan="6">No goals yet. Add your first goal above.</td></tr>';
+          selectedGoalId = null;
+          renderCurrentProgress();
+          detailCard.style.display = "none";
+          return;
+        }
+
+        // latest first
+        goals.sort((a, b) => b.id - a.id);
+
+        goals.forEach((g, idx) => {
+          const tr = document.createElement("tr");
+          tr.dataset.goalId = g.id;
+          const { saved } = computeProgress(g);
+          const dateText = g.targetDate
+            ? new Date(g.targetDate).toLocaleDateString(undefined, {
+                year: "numeric",
+                month: "short",
+                day: "numeric"
+              })
+            : "-";
+
+          const rewardHtml = computeRewardHtml(g, saved);
+
+          tr.innerHTML = `
+            <td>${idx + 1}</td>
+            <td class="goal-row-click">${g.name}</td>
+            <td class="goal-row-click">₹${saved.toFixed(2)}</td>
+            <td class="goal-row-click">${dateText}</td>
+            <td class="goal-row-click">${rewardHtml || "-"}</td>
+            <td>
+              <button class="goal-trash-btn" data-goal-id="${g.id}" title="Delete this goal">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </td>
+          `;
+
+          tr.querySelectorAll(".goal-row-click").forEach((cell) => {
+            cell.addEventListener("click", () => {
+              selectedGoalId = g.id;
+              goalNameInput.value = g.name;
+              goalTargetInput.value = g.target || "";
+              goalTargetDateInput.value = g.targetDate || "";
+              renderCurrentProgress();
+              renderDetailForGoal(g.id);
+            });
+          });
+
+          const trashBtn = tr.querySelector(".goal-trash-btn");
+          trashBtn.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            const ok = confirm(`Delete goal "${g.name}"?`);
+            if (!ok) return;
+
+            const rec2 = getCurrentUserRecord();
+            rec2.goals = (rec2.goals || []).filter(
+              (goal) => goal.id !== g.id
+            );
+            saveCurrentUserRecord(rec2);
+
+            if (selectedGoalId === g.id) {
+              selectedGoalId = null;
+              detailCard.style.display = "none";
+            }
+
+            renderSummaryTable();
+            renderCurrentProgress();
+          });
+
+          summaryBody.appendChild(tr);
+        });
+      }
+
+      function renderRewardRow(g, target, saved) {
+  const rewardBody = document.getElementById("goal-reward-body");
+  if (!rewardBody) return;
+
+  let rewardStatus = "No reward yet";
+
+  const html = computeRewardHtml(g, saved);
+  
+  if (html === "LATE_COMPLETE") {
+    // Goal completed but late - show motivating quote
+    const motivatingQuotes = [
+      "You reached the goal! Next time, try finishing a week early.",
+      "Completed! Small daily progress beats last-minute rush.",
+      "Done! Set the next goal with more buffer time.",
+      "Achieved! Plan ahead next time and you'll finish stress-free.",
+      "Success! Earlier start = easier finish next time."
+    ];
+    const randomQuote = motivatingQuotes[Math.floor(Math.random() * motivatingQuotes.length)];
+    rewardStatus = `<span style="color: #fbbf24; font-weight: 500;">✓ ${randomQuote}</span>`;
+  } else if (html) {
+    rewardStatus = html.replace("On‑time", "Completed on time");
+  }
+
+  rewardBody.innerHTML = `
+    <tr>
+      <td>On‑time completion crown</td>
+      <td>${rewardStatus}</td>
+    </tr>
+  `;
+}
+
+
+      function renderDetailForGoal(goalId) {
+        const rec = getCurrentUserRecord();
+        const g = (rec.goals || []).find((goal) => goal.id === goalId);
+        if (!g) {
+          detailCard.style.display = "none";
+          return;
+        }
+
+        const { target, saved } = computeProgress(g);
+        const dateText = g.targetDate
+          ? new Date(g.targetDate).toLocaleDateString(undefined, {
+              year: "numeric",
+              month: "short",
+              day: "numeric"
+            })
+          : "No target date";
+
+        detailTitle.textContent = g.name + " – daily savings";
+        detailSubtitle.textContent =
+          "Target: ₹" +
+          target.toFixed(2) +
+          " • Total saved: ₹" +
+          saved.toFixed(2) +
+          " • " +
+          dateText;
+
+        const log = g.log || [];
+        detailBody.innerHTML = "";
+        if (!log.length) {
+          detailBody.innerHTML =
+            '<tr class="goal-detail-empty-row"><td colspan="4">No contributions for this goal yet.</td></tr>';
+          if (lineChart) {
+            lineChart.data.labels = [];
+            lineChart.data.datasets[0].data = [];
+            lineChart.update();
+          }
+          renderRewardRow(g, target, saved);
+          detailCard.style.display = "block";
+          return;
+        }
+
+        const sorted = log
+          .slice()
+          .sort(
+            (a, b) =>
+              new Date(a.date).getTime() - new Date(b.date).getTime()
+          );
+
+        let running = 0;
+        const labels = [];
+        const dailyAmounts = [];
+
+        sorted.forEach((entry, idx) => {
+          const amt = entry.amount || 0;
+          running += amt;
+          labels.push(
+            new Date(entry.date).toLocaleDateString(undefined, {
+              year: "numeric",
+              month: "short",
+              day: "numeric"
+            })
+          );
+          dailyAmounts.push(amt);
+
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>${idx + 1}</td>
+            <td>${formatDateTime(entry.date)}</td>
+            <td>₹${amt.toFixed(2)}</td>
+            <td>₹${running.toFixed(2)}</td>
+          `;
+          detailBody.appendChild(tr);
+        });
+
+        if (!lineChart) {
+          lineChart = new Chart(lineChartCanvas.getContext("2d"), {
+            type: "line",
+            data: {
+              labels,
+              datasets: [
+                {
+                  label: "Amount added per day (₹)",
+                  data: dailyAmounts,
+                  borderColor: "#4f46e5",
+                  backgroundColor: "rgba(79, 70, 229, 0.2)",
+                  tension: 0.3,
+                  fill: true,
+                  pointRadius: 3,
+                  pointHoverRadius: 4
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              scales: {
+                y: {
+                  beginAtZero: true
+                }
+              },
+              plugins: {
+                legend: {
+                  display: false
+                }
+              }
+            }
+          });
+        } else {
+          lineChart.data.labels = labels;
+          lineChart.data.datasets[0].data = dailyAmounts;
+          lineChart.update();
+        }
+
+        renderRewardRow(g, target, saved);
+        detailCard.style.display = "block";
+      }
+
+      if (goalDefineForm) {
+        goalDefineForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const name = goalNameInput.value.trim();
+          const target = Number(goalTargetInput.value);
+          const targetDate = goalTargetDateInput.value || "";
+
+          if (!name || !target || target <= 0) {
+            alert("Please enter a goal name and a positive target amount.");
+            return;
+          }
+
+          const rec = getCurrentUserRecord();
+          const goals = rec.goals || [];
+         const g = {
+  id: Date.now(),
+  name,
+  target,
+  targetDate,
+  saved: 0,
+  log: []
+};
+goals.push(g);
+
+
+          rec.goals = goals;
+          saveCurrentUserRecord(rec);
+
+          selectedGoalId = g.id;
+
+          renderSummaryTable();
+          renderCurrentProgress();
+          renderDetailForGoal(g.id);
+
+          goalNameInput.value = "";
+          goalTargetInput.value = "";
+          goalTargetDateInput.value = "";
+        });
+      }
+
+      if (detailAddBtn) {
+        detailAddBtn.addEventListener("click", () => {
+          const amt = Number(detailAddAmountInput.value || 0);
+          if (!selectedGoalId) {
+            alert("Please select a goal in the summary table first.");
+            return;
+          }
+          if (!amt || amt <= 0) {
+            alert("Enter a positive amount to add.");
+            return;
+          }
+
+          const rec = getCurrentUserRecord();
+          const goals = rec.goals || [];
+          const g = goals.find((goal) => goal.id === selectedGoalId);
+          if (!g) {
+            alert("Selected goal not found. Please click it again.");
+            return;
+          }
+
+          g.saved = (g.saved || 0) + amt;
+          const nowIso = new Date().toISOString();
+          g.log = g.log || [];
+          g.log.push({ amount: amt, date: nowIso });
+
+          rec.goals = goals;
+          saveCurrentUserRecord(rec);
+
+          detailAddAmountInput.value = "";
+          renderSummaryTable();
+          renderCurrentProgress();
+          renderDetailForGoal(g.id);
+        });
+      }
+
+      renderSummaryTable();
+      renderCurrentProgress();
+    });
+  </script>
+</body>
+</html>

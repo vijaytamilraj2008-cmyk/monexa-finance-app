@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Monexa – Year history</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    crossorigin="anonymous"
+    referrerpolicy="no-referrer"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="top-bar">
+    <div class="top-left">
+      <div class="app-title-row">
+        <div class="app-title-icon">
+          <i class="fa-solid fa-vault"></i>
+        </div>
+        <div>
+          <h1>Monexa</h1>
+          <p class="app-subtitle">Saved year history</p>
+        </div>
+      </div>
+      <p id="welcome-user" class="welcome-user-text"></p>
+    </div>
+
+    <div class="top-actions">
+      <button class="notes-top-btn logout-btn" id="logout-btn" type="button">
+        <i class="fa-solid fa-right-from-bracket"></i>
+        <span>Logout</span>
+      </button>
+
+      <button
+        class="theme-toggle-pill"
+        id="theme-toggle"
+        aria-label="Toggle theme"
+        type="button"
+      >
+        <span class="pill-icon sun"><i class="fa-solid fa-sun"></i></span>
+        <span class="pill-icon moon"><i class="fa-solid fa-moon"></i></span>
+        <span class="pill-thumb"></span>
+      </button>
+    </div>
+  </header>
+
+  <main class="dashboard-shell">
+    <section class="dashboard-main">
+      <div class="dash-card dash-card-wide nw-main-card">
+        <div class="nw-header">
+          <h2>Year snapshots</h2>
+          <div class="history-quotes">
+    <p class="history-quote-line">
+      “A year of money choices tells the story of your priorities.”
+    </p>
+    <p class="history-quote-line">
+      “If you don’t like the story this year tells, you can write a new one next year.”
+    </p>
+  </div>
+        </div>
+
+        <div class="history-table-wrapper">
+          <table class="day-history-table">
+            <thead>
+              <tr>
+                <th>Year</th>
+                <th>Entries</th>
+                <th>Delete</th>
+              </tr>
+            </thead>
+            <tbody id="year-history-body"></tbody>
+          </table>
+
+          <p id="year-history-empty" class="history-empty-message" hidden>
+            No saved years yet. Go to the Year view, add entries, and click
+            “Save this year's snapshot”.
+          </p>
+
+          <div class="history-actions">
+            <button id="year-history-clear-all" class="history-clear-all">
+              <i class="fa-solid fa-trash-can"></i>
+              Clear all saved years
+            </button>
+          </div>
+        </div>
+
+        <div class="history-footer-links">
+          <button id="back-to-history" class="secondary-btn">
+            <i class="fa-solid fa-arrow-left"></i>
+            Back to History menu
+          </button>
+          <button id="go-to-year" class="secondary-btn">
+            <i class="fa-solid fa-calendar-days"></i>
+            Go to Year view
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" aria-live="polite"></div>
+
+  <script src="year-history.js"></script>
+</body>
+</html>

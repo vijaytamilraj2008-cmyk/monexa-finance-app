@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Monexa Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <!-- Font Awesome -->
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    crossorigin="anonymous"
+    referrerpolicy="no-referrer"
+  />
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="top-bar">
+    <div class="top-left">
+      <div class="app-title-row">
+        <div class="app-title-icon">
+          <i class="fa-solid fa-vault"></i>
+        </div>
+        <div>
+          <h1>Monexa</h1>
+          <p class="app-subtitle">Choose what you want to work on today.</p>
+        </div>
+      </div>
+      <p id="dashboard-user" class="welcome-user-text"></p>
+    </div>
+
+    <div class="top-actions">
+      <button class="notes-top-btn logout-btn" id="logout-btn" type="button">
+        <i class="fa-solid fa-right-from-bracket"></i>
+        <span>Logout</span>
+      </button>
+
+      <button
+        class="theme-toggle-pill"
+        id="theme-toggle"
+        aria-label="Toggle theme"
+      >
+        <span class="pill-icon sun">
+          <i class="fa-solid fa-sun"></i>
+        </span>
+        <span class="pill-icon moon">
+          <i class="fa-solid fa-moon"></i>
+        </span>
+        <span class="pill-thumb"></span>
+      </button>
+    </div>
+  </header>
+
+  <main class="dashboard-main">
+    <section class="dashboard-card">
+      <div class="dashboard-left">
+        <h2>Monexa</h2>
+        <p>Choose what you want to work on today.</p>
+        <p id="dashboard-welcome" class="dashboard-welcome"></p>
+
+        <!-- Quotes describing the app -->
+        <div class="dash-quotes">
+          <p>“Every rupee you track brings you closer to your goals.”</p>
+          <p>“Simple daily notes become powerful money decisions over time.”</p>
+        </div>
+
+        <!-- Next bill banner on dashboard -->
+        <div id="dash-next-bill" class="dash-next-bill dash-next-low">
+          No upcoming bills. Nice and clear!
+        </div>
+      </div>
+
+      <div class="dashboard-right">
+        <!-- 1. New working day -->
+<a href="app.html" class="dash-card dash-card-wide">
+  <div class="dash-card-icon purple">
+    <i class="fa-solid fa-plus"></i>
+  </div>
+  <div class="dash-card-main">
+    <h2>New working day</h2>
+    <p>Open Day / Week / Month / Year view for this working day.</p>
+  </div>
+</a>
+
+
+        <!-- 2. History -->
+        <a href="history.html" class="dash-card dash-card-wide">
+          <div class="dash-card-icon purple">
+            <i class="fa-solid fa-calendar-days"></i>
+          </div>
+          <div class="dash-card-main">
+            <h2>History</h2>
+            <p>See all saved dates, open notes and snapshots.</p>
+          </div>
+        </a>
+
+       <!-- 3. Comparison -->
+<a href="comparison.html" class="dash-card dash-card-wide">
+  <div class="dash-card-icon purple">
+    <i class="fa-solid fa-chart-line"></i>
+  </div>
+  <div class="dash-card-main">
+    <h2>Comparison</h2>
+    <p>Compare your money using day, week, month or year views.</p>
+  </div>
+</a>
+
+
+        <!-- 4. Smart Bill Reminders -->
+        <a href="bills.html" class="dash-card dash-card-wide">
+          <div class="dash-card-icon purple">
+            <i class="fa-solid fa-bell"></i>
+          </div>
+          <div class="dash-card-main">
+            <h2>Smart Bill Reminders</h2>
+            <p>Track upcoming bills and get alerts when they're due tomorrow.</p>
+          </div>
+        </a>
+
+        <!-- 5. Financial goal -->
+        <a href="goal.html" class="dash-card dash-card-wide">
+          <div class="dash-card-icon purple">
+            <i class="fa-solid fa-bullseye"></i>
+          </div>
+          <div class="dash-card-main">
+            <h2>Financial goal</h2>
+            <p>Set a savings target and update it whenever you add money.</p>
+          </div>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const currentUser = localStorage.getItem("moneyApp_currentUser");
+      if (!currentUser) {
+        window.location.href = "login.html";
+        return;
+      }
+
+      const userText = document.getElementById("dashboard-user");
+      const welcomeLine = document.getElementById("dashboard-welcome");
+
+      if (userText) {
+        userText.textContent = "Welcome, " + currentUser;
+      }
+      if (welcomeLine) {
+        welcomeLine.textContent = "Welcome, " + currentUser;
+      }
+
+      function loadUsers() {
+        const raw = localStorage.getItem("moneyApp_users");
+        try {
+          return raw ? JSON.parse(raw) : {};
+        } catch {
+          return {};
+        }
+      }
+
+      function saveUsers(users) {
+        localStorage.setItem("moneyApp_users", JSON.stringify(users));
+      }
+
+      function getCurrentUserRecord() {
+        const users = loadUsers();
+        if (!users[currentUser]) {
+          users[currentUser] = {
+            password: "",
+            history: [],
+            theme: "light",
+            lastLanguage: "en",
+            reminders: []
+          };
+          saveUsers(users);
+        }
+        return users[currentUser];
+      }
+
+      function applySavedTheme() {
+        const rec = getCurrentUserRecord();
+        const theme = rec.theme || "light";
+        if (theme === "dark") {
+          document.body.classList.add("dark");
+        } else {
+          document.body.classList.remove("dark");
+        }
+      }
+
+      applySavedTheme();
+
+      const themeToggle = document.getElementById("theme-toggle");
+      if (themeToggle) {
+        themeToggle.addEventListener("click", () => {
+          const isDark = document.body.classList.toggle("dark");
+          const users = loadUsers();
+          const rec = getCurrentUserRecord();
+          rec.theme = isDark ? "dark" : "light";
+          users[currentUser] = rec;
+          saveUsers(users);
+        });
+      }
+
+      const logoutBtn = document.getElementById("logout-btn");
+      if (logoutBtn) {
+        logoutBtn.addEventListener("click", () => {
+          const ok = confirm("Logout and return to the start page?");
+          if (!ok) return;
+          localStorage.removeItem("moneyApp_currentUser");
+          window.location.href = "index.html";
+        });
+      }
+
+      // Next bill banner on dashboard (with delete)
+      function updateDashboardNextBill() {
+        const el = document.getElementById("dash-next-bill");
+        if (!el) return;
+
+        const users = loadUsers();
+        const rec = users[currentUser];
+        if (!rec || !Array.isArray(rec.reminders) || !rec.reminders.length) {
+          el.className = "dash-next-bill dash-next-low";
+          el.textContent = "No upcoming bills. Nice and clear!";
+          return;
+        }
+
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        const upcoming = rec.reminders
+          .filter((b) => !b.paid)
+          .map((b) => ({ ...b, d: new Date(b.dueDate) }))
+          .filter((b) => !Number.isNaN(b.d.getTime()) && b.d >= today)
+          .sort((a, b) => a.d - b.d)[0];
+
+        if (!upcoming) {
+          el.className = "dash-next-bill dash-next-low";
+          el.textContent = "No upcoming unpaid bills.";
+          return;
+        }
+
+        const diffDays = Math.round(
+          (upcoming.d.getTime() - today.getTime()) / (1000 * 60 * 60 * 24)
+        );
+
+        const daysText =
+          diffDays === 0
+            ? "due today"
+            : diffDays === 1
+            ? "due tomorrow"
+            : `due in ${diffDays} days`;
+
+        const amountText =
+          upcoming.amount && upcoming.amount > 0
+            ? ` – ₹${upcoming.amount}`
+            : "";
+
+        let priorityClass = "dash-next-low";
+        if (diffDays <= 3 && (upcoming.amount || 0) >= 1000) {
+          priorityClass = "dash-next-high";
+        } else if (diffDays <= 7) {
+          priorityClass = "dash-next-medium";
+        }
+
+        el.className = "dash-next-bill " + priorityClass;
+        el.innerHTML = `
+          <i class="fa-solid fa-receipt"></i>
+          <span class="dash-next-label">${upcoming.name}</span>
+          <span class="dash-next-meta">${daysText}${amountText}</span>
+          <button class="dash-next-delete" data-id="${upcoming.id}" title="Delete this reminder">
+            <i class="fa-solid fa-trash"></i>
+          </button>
+        `;
+
+        const deleteBtn = el.querySelector(".dash-next-delete");
+        if (deleteBtn) {
+          deleteBtn.addEventListener("click", () => {
+            const id = Number(deleteBtn.getAttribute("data-id"));
+            const users2 = loadUsers();
+            const rec2 = users2[currentUser] || { reminders: [] };
+            rec2.reminders = (rec2.reminders || []).filter((r) => r.id !== id);
+            users2[currentUser] = rec2;
+            saveUsers(users2);
+            updateDashboardNextBill();
+          });
+        }
+      }
+
+      updateDashboardNextBill();
+    });
+  </script>
+</body>
+</html>
